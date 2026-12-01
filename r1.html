@@ -96,7 +96,6 @@
   const servidor = (r) => r.trabalho === 'Servidor público';
   const tem = (r, id, v) => [].concat(r[id] || []).includes(v);
   const temConjuge = (r) => r.decide !== 'Não tenho cônjuge';
-  const temPrev = (r) => !tem(r, 'previdencia', 'Não tenho');
   const temDivida = (r) => !tem(r, 'dividas', 'Não tenho');
   const V = 'Sobre você', R = 'Renda e gastos', I = 'Investimentos', P = 'Previdência e imposto', S = 'Proteção', D = 'Dívidas e imóvel', O = 'Objetivos e incômodos';
   const ano = new Date().getFullYear();
@@ -149,7 +148,6 @@
       'Não tenho', 'PGBL', 'VGBL', 'Pecúlio ou previdência no contracheque', 'Tenho, mas não sei qual tipo'] },
     { id: 'pgbl', etapa: P, tipo: 'single', titulo: 'Quanto você coloca no PGBL por ano?', ajuda: 'O limite pra abater do imposto é 12% da renda bruta do ano.', mostrarSe: (r) => tem(r, 'previdencia', 'PGBL'), opcoes: [
       'Perto dos 12%', 'Menos de 12%', 'Parei de contribuir', 'Não sei'] },
-    { id: 'taxa_prev', etapa: P, tipo: 'single', titulo: 'Sabe quanto ela cobra de taxa de administração por ano?', mostrarSe: temPrev, opcoes: ['Até 1% ao ano', 'Mais de 1% ao ano', 'Não sei'] },
     { id: 'declaracao', etapa: P, tipo: 'single', titulo: 'Como você faz a declaração do imposto de renda?', opcoes: ['Completa', 'Simplificada', 'Não sei qual das duas', 'Não declaro'] },
 
     { id: 'seguro', etapa: S, tipo: 'multi', titulo: 'Quais seguros você tem?', ajuda: 'Marque todos que tiver.', exclusiva: 'Não tenho nenhum', opcoes: [
