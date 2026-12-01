@@ -6,7 +6,7 @@
 <title>Preparação para a nossa reunião | Virtus Wealth</title>
 <meta name="description" content="Algumas perguntas rápidas antes da nossa reunião.">
 <meta property="og:title" content="Antes da nossa reunião | Virtus Wealth">
-<meta property="og:description" content="Algumas perguntas rápidas, uns 4 minutos no celular.">
+<meta property="og:description" content="Algumas perguntas rápidas, uns 5 minutos no celular.">
 <meta property="og:image" content="https://renatocolete.github.io/diagnostico-virtus/assets/logo.png">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
@@ -34,7 +34,7 @@
   <section id="tela-inicio" class="tela ativa">
     <p class="eyebrow">ANTES DA NOSSA REUNIÃO</p>
     <h1>Me conta um pouco da sua situação</h1>
-    <p class="lead">São perguntas rápidas, uns 4 minutos. Com as suas respostas eu já chego na reunião sabendo do seu caso, e a gente usa o tempo pra conversar sobre o que importa pra você.</p>
+    <p class="lead">São perguntas rápidas, uns 5 minutos. Com as suas respostas eu já chego na reunião sabendo do seu caso, e a gente usa o tempo pra conversar sobre o que importa pra você.</p>
     <div class="cartao quem">
       <div class="quem-topo">
         <img src="assets/renato.jpg" alt="Renato Colete" width="64" height="64">
@@ -89,47 +89,88 @@
 <script src="config.js"></script>
 <script>
 (function () {
-  // Formulário de preparação da R1 (método SPIN). Para mudar texto ou opção, é nesta lista.
-  // etapa: S = situação, P = problema, I = implicação, N = necessidade. Só o Renato vê as etapas.
+  // Formulário de coleta de dados antes da R1. Para mudar texto ou opção, é nesta lista.
+  // etapa = título do bloco em que a resposta aparece no e-mail do Renato.
+  const carreira = (r) => r.trabalho === 'Militar de carreira';
+  const temporario = (r) => r.trabalho === 'Militar temporário';
+  const servidor = (r) => r.trabalho === 'Servidor público';
+  const tem = (r, id, v) => [].concat(r[id] || []).includes(v);
+  const temConjuge = (r) => r.decide !== 'Não tenho cônjuge';
+  const temPrev = (r) => !tem(r, 'previdencia', 'Não tenho');
+  const temDivida = (r) => !tem(r, 'dividas', 'Não tenho');
+  const V = 'Sobre você', R = 'Renda e gastos', I = 'Investimentos', P = 'Previdência e imposto', S = 'Proteção', D = 'Dívidas e imóvel', O = 'Objetivos e incômodos';
+  const ano = new Date().getFullYear();
   const PERGUNTAS = [
-    { id: 'trabalho', etapa: 'S', tipo: 'single', titulo: 'O que você faz hoje?', opcoes: [
+    { id: 'trabalho', etapa: V, tipo: 'single', titulo: 'O que você faz hoje?', opcoes: [
       'Militar de carreira', 'Militar temporário', 'Servidor público', 'Trabalho com carteira assinada', 'Empresário ou autônomo', 'Aposentado ou na reserva', 'Outro'] },
-    { id: 'idade', etapa: 'S', tipo: 'single', titulo: 'Qual a sua idade?', opcoes: ['Até 25 anos', '26 a 35 anos', '36 a 45 anos', '46 a 55 anos', 'Mais de 55 anos'] },
-    { id: 'familia', etapa: 'S', tipo: 'multi', titulo: 'Quem depende da sua renda?', ajuda: 'Marque todos que se aplicam.', exclusiva: 'Só eu', opcoes: [
+    { id: 'posto', etapa: V, tipo: 'single', titulo: 'Qual o seu posto ou graduação?', mostrarSe: carreira, opcoes: [
+      'Cabo ou soldado', 'Sargento', 'Subtenente ou suboficial', 'Tenente', 'Capitão ou capitão-tenente', 'Major ou acima (oficial superior)'] },
+    { id: 'posto_temp', etapa: V, tipo: 'single', titulo: 'Qual a sua situação hoje?', mostrarSe: temporario, opcoes: [
+      'Aluno do CPOR/NPOR', 'Aspirante', '2º Tenente', '1º Tenente', 'Sargento temporário', 'Cabo ou soldado'] },
+    { id: 'ano_saida', etapa: V, tipo: 'single', titulo: 'Quando você pretende dar baixa?', mostrarSe: temporario,
+      opcoes: Array.from({ length: 9 }, (_, i) => String(ano + i)).concat('Ainda não sei') },
+    { id: 'pnr', etapa: V, tipo: 'single', titulo: 'Você mora em imóvel funcional (PNR)?', mostrarSe: carreira, opcoes: ['Sim', 'Não'] },
+    { id: 'esfera', etapa: V, tipo: 'single', titulo: 'Onde você trabalha?', mostrarSe: servidor, opcoes: [
+      'Federal (Executivo)', 'Federal (Judiciário, MPU ou Legislativo)', 'Estadual ou distrital', 'Municipal'] },
+    { id: 'idade', etapa: V, tipo: 'data', titulo: 'Qual a sua data de nascimento?' },
+    { id: 'familia', etapa: V, tipo: 'multi', titulo: 'Quem depende da sua renda?', ajuda: 'Marque todos que se aplicam.', exclusiva: 'Só eu', opcoes: [
       'Só eu', 'Cônjuge', 'Filhos', 'Pais ou outros familiares'] },
-    { id: 'decide', etapa: 'S', tipo: 'single', titulo: 'Quem decide sobre o dinheiro na sua casa?', ajuda: 'Se vocês decidem a dois, o ideal é os dois participarem da reunião.', opcoes: [
+    { id: 'decide', etapa: V, tipo: 'single', titulo: 'Quem decide sobre o dinheiro na sua casa?', ajuda: 'Se vocês decidem a dois, o ideal é os dois participarem da reunião.', opcoes: [
       'Eu decido sozinho(a)', 'Decido junto com meu cônjuge', 'Meu cônjuge decide mais do que eu', 'Não tenho cônjuge'] },
-    { id: 'renda', etapa: 'S', tipo: 'single', titulo: 'Quanto cai na sua conta por mês?', ajuda: 'Valor líquido, depois dos descontos.', opcoes: [
+    { id: 'conjuge_trabalha', etapa: V, tipo: 'single', titulo: 'O seu cônjuge tem renda?', mostrarSe: temConjuge, opcoes: ['Sim', 'Não', 'Às vezes, renda variável'] },
+
+    { id: 'renda', etapa: R, tipo: 'single', titulo: 'Quanto cai na sua conta por mês?', ajuda: 'Valor líquido, depois dos descontos.', opcoes: [
       'Até R$ 5 mil', 'De R$ 5 mil a R$ 8 mil', 'De R$ 8 mil a R$ 12 mil', 'De R$ 12 mil a R$ 20 mil', 'De R$ 20 mil a R$ 30 mil', 'Acima de R$ 30 mil'] },
-    { id: 'sobra', etapa: 'S', tipo: 'single', titulo: 'E quanto costuma sobrar ou ser investido no mês?', opcoes: [
+    { id: 'sobra', etapa: R, tipo: 'single', titulo: 'E quanto costuma sobrar ou ser investido no mês?', opcoes: [
       'Falta dinheiro no fim do mês', 'Não sobra nada', 'Até R$ 500', 'De R$ 500 a R$ 1 mil', 'De R$ 1 mil a R$ 2 mil', 'De R$ 2 mil a R$ 5 mil', 'Acima de R$ 5 mil', 'Não sei dizer'] },
-    { id: 'patrimonio', etapa: 'S', tipo: 'single', titulo: 'Somando tudo, quanto você tem guardado ou investido?', ajuda: 'Sem contar casa e carro.', opcoes: [
+    { id: 'cartao', etapa: R, tipo: 'single', titulo: 'Quanto vem de fatura do cartão, em média?', ajuda: 'Some todos os cartões.', opcoes: [
+      'Não uso cartão', 'Até R$ 1 mil', 'De R$ 1 mil a R$ 3 mil', 'De R$ 3 mil a R$ 6 mil', 'De R$ 6 mil a R$ 10 mil', 'Acima de R$ 10 mil'] },
+    { id: 'controle', etapa: R, tipo: 'single', titulo: 'Você controla os seus gastos?', opcoes: [
+      'Sim, todo mês', 'Às vezes', 'Não controlo'] },
+
+    { id: 'investe', etapa: I, tipo: 'multi', titulo: 'Você já investe?', ajuda: 'Marque todos que se aplicam.', exclusiva: 'Ainda não invisto', livre: 'Já fiz curso de investimentos', opcoes: [
+      'Ainda não invisto', 'Sim, sozinho(a)', 'Sim, com o gerente do banco', 'Sim, com assessor', 'Sim, com outra consultoria', 'Já fiz curso de investimentos'] },
+    { id: 'patrimonio', etapa: I, tipo: 'single', titulo: 'Somando tudo, quanto você tem guardado ou investido?', ajuda: 'Sem contar casa e carro.', opcoes: [
       'Ainda não tenho nada', 'Até R$ 20 mil', 'De R$ 20 mil a R$ 50 mil', 'De R$ 50 mil a R$ 200 mil', 'De R$ 200 mil a R$ 500 mil', 'De R$ 500 mil a R$ 1 milhão', 'Acima de R$ 1 milhão'] },
-    { id: 'onde', etapa: 'S', tipo: 'multi', titulo: 'Onde esse dinheiro está?', ajuda: 'Marque todos que se aplicam.', opcoes: [
+    { id: 'onde', etapa: I, tipo: 'multi', titulo: 'Onde esse dinheiro está?', ajuda: 'Marque todos que se aplicam.', opcoes: [
       'Poupança ou conta corrente', 'CDB, LCI, LCA ou Tesouro', 'Fundos de investimento', 'Ações ou fundos imobiliários', 'Previdência privada', 'Consórcio ou título de capitalização', 'Fora do Brasil ou cripto', 'Não sei direito'],
       mostrarSe: (r) => r.patrimonio !== 'Ainda não tenho nada' },
-    { id: 'dividas', etapa: 'S', tipo: 'multi', titulo: 'Você tem alguma dívida ou parcela hoje?', ajuda: 'Marque todas que se aplicam.', exclusiva: 'Não tenho', opcoes: [
-      'Não tenho', 'Cartão parcelado ou atrasado', 'Consignado', 'Empréstimo ou cheque especial', 'Financiamento de carro', 'Financiamento de imóvel', 'Consórcio'] },
+    { id: 'reserva', etapa: I, tipo: 'single', titulo: 'Você tem reserva de emergência?', ajuda: 'Dinheiro que dá pra sacar na hora, pensando em quantos meses de gasto ele cobre.', opcoes: [
+      'Não tenho', 'Menos de 3 meses', 'De 3 a 6 meses', 'Mais de 6 meses'] },
 
-    { id: 'dores', etapa: 'P', tipo: 'multi', max: 3, titulo: 'O que mais te incomoda no seu dinheiro?', ajuda: 'Escolha até 3.', opcoes: [
+    { id: 'teto', etapa: P, tipo: 'single', titulo: 'A sua aposentadoria vai ser limitada ao teto do INSS?', mostrarSe: servidor,
+      ajuda: 'No serviço público federal, vale para quem entrou a partir de 2013. Nos estados e municípios, depende de quando foi criada a previdência complementar.', opcoes: [
+      'Sim, vou me aposentar pelo teto', 'Não, entrei antes da regra do teto', 'Não sei'] },
+    { id: 'complementar', etapa: P, tipo: 'single', titulo: 'Você contribui para a previdência complementar do seu órgão?', ajuda: 'Funpresp, no caso federal, ou a fundação do seu estado ou município.',
+      mostrarSe: (r) => servidor(r) && r.teto !== 'Não, entrei antes da regra do teto', opcoes: ['Sim', 'Não', 'Não sei'] },
+    { id: 'anos_aposentar', etapa: P, tipo: 'single', titulo: (r) => carreira(r) ? 'Daqui a quantos anos você vai para a reserva?' : 'Daqui a quantos anos você pretende se aposentar?',
+      mostrarSe: (r) => !temporario(r) && r.trabalho !== 'Aposentado ou na reserva', opcoes: ['Até 5 anos', 'Uns 10 anos', 'Uns 15 anos', 'Uns 20 anos', 'Uns 25 anos', '30 anos ou mais', 'Não sei'] },
+    { id: 'previdencia', etapa: P, tipo: 'multi', titulo: 'Você tem previdência privada?', ajuda: 'PGBL é a que abate do imposto de renda. Marque todas que tiver.', exclusiva: 'Não tenho', opcoes: [
+      'Não tenho', 'PGBL', 'VGBL', 'Pecúlio ou previdência no contracheque', 'Tenho, mas não sei qual tipo'] },
+    { id: 'pgbl', etapa: P, tipo: 'single', titulo: 'Quanto você coloca no PGBL por ano?', ajuda: 'O limite pra abater do imposto é 12% da renda bruta do ano.', mostrarSe: (r) => tem(r, 'previdencia', 'PGBL'), opcoes: [
+      'Perto dos 12%', 'Menos de 12%', 'Parei de contribuir', 'Não sei'] },
+    { id: 'taxa_prev', etapa: P, tipo: 'single', titulo: 'Sabe quanto ela cobra de taxa de administração por ano?', mostrarSe: temPrev, opcoes: ['Até 1% ao ano', 'Mais de 1% ao ano', 'Não sei'] },
+    { id: 'declaracao', etapa: P, tipo: 'single', titulo: 'Como você faz a declaração do imposto de renda?', opcoes: ['Completa', 'Simplificada', 'Não sei qual das duas', 'Não declaro'] },
+
+    { id: 'seguro', etapa: S, tipo: 'multi', titulo: 'Quais seguros você tem?', ajuda: 'Marque todos que tiver.', exclusiva: 'Não tenho nenhum', opcoes: [
+      'Não tenho nenhum', 'Seguro de vida particular', 'Seguro de vida pelo trabalho ou contracheque', 'Invalidez ou doenças graves', 'Plano de saúde', 'Carro', 'Casa'] },
+
+    { id: 'dividas', etapa: D, tipo: 'multi', titulo: 'Você tem alguma dívida ou parcela hoje?', ajuda: 'Marque todas que se aplicam.', exclusiva: 'Não tenho', opcoes: [
+      'Não tenho', 'Cartão parcelado ou atrasado', 'Consignado', 'Empréstimo ou cheque especial', 'Financiamento de carro', 'Financiamento de imóvel', 'Consórcio'] },
+    { id: 'parcelas', etapa: D, tipo: 'single', titulo: 'Somando tudo, quanto você paga de parcela por mês?', mostrarSe: temDivida, opcoes: [
+      'Até R$ 500', 'De R$ 500 a R$ 1.500', 'De R$ 1.500 a R$ 3 mil', 'De R$ 3 mil a R$ 6 mil', 'Acima de R$ 6 mil', 'Não sei'] },
+    { id: 'casa', etapa: D, tipo: 'single', titulo: 'Você tem casa própria?', opcoes: ['Sim, quitada', 'Sim, ainda pagando', 'Não tenho'] },
+
+    { id: 'dores', etapa: O, tipo: 'multi', max: 5, titulo: 'O que mais te incomoda no seu dinheiro?', ajuda: 'Escolha até 5.', opcoes: [
       'Não sei para onde o dinheiro vai', 'Ganho bem e não vejo o patrimônio crescer', 'Não consigo guardar todo mês', 'Dívidas ou cartão pesando', 'Não tenho reserva para um imprevisto',
       'Não sei se estou investindo bem', 'Não confio no gerente ou no assessor', 'Pago muito imposto de renda', 'Medo de não me aposentar bem', 'Família desprotegida se eu faltar', 'Não tenho tempo para cuidar disso'] },
-    { id: 'dor_texto', etapa: 'P', tipo: 'texto', titulo: 'Me conta como isso aparece no seu dia a dia', ajuda: 'Duas linhas já ajudam. Do seu jeito.', placeholder: 'Ex.: todo mês eu digo que vou guardar e, quando vejo, a fatura levou tudo' },
-    { id: 'tentou', etapa: 'P', tipo: 'multi', titulo: 'O que você já tentou para resolver?', ajuda: 'Marque todos que se aplicam.', exclusiva: 'Ainda não tentei nada', opcoes: [
-      'Ainda não tentei nada', 'Planilha ou aplicativo', 'Cursos, vídeos ou livros', 'Gerente do banco', 'Assessor de investimentos', 'Outra consultoria', 'Dicas de amigos ou parentes'] },
-
-    { id: 'custo', etapa: 'I', tipo: 'multi', titulo: 'Isso já te custou alguma coisa?', ajuda: 'Marque todos que se aplicam.', exclusiva: 'Ainda não percebi', opcoes: [
-      'Ainda não percebi', 'Dinheiro parado ou investimento ruim', 'Juros de cartão ou empréstimo', 'Um plano adiado, como casa, viagem ou filhos', 'Discussão em casa', 'Preocupação ou noite mal dormida', 'Oportunidade que passou'] },
-    { id: 'se_nada', etapa: 'I', tipo: 'texto', opcional: true, titulo: 'Se daqui a 5 anos tudo estiver igual, o que mais te preocupa?', ajuda: 'Se preferir falar disso na reunião, pode pular.', placeholder: 'Escreva aqui' },
-
-    { id: 'sonho', etapa: 'N', tipo: 'texto', titulo: 'O que você quer ter conquistado daqui a 3 anos?', ajuda: 'Se tiver um valor ou uma data em mente, coloca.', placeholder: 'Ex.: quitar o carro e ter R$ 80 mil de entrada do apartamento' },
-    { id: 'agora', etapa: 'N', tipo: 'single', titulo: 'Por que você decidiu marcar essa conversa agora?', opcoes: [
-      'Recebi ou vou receber um dinheiro', 'Minha renda mudou', 'Vou casar, ter filho ou mudar de cidade', 'Estou perto de me aposentar ou sair da força', 'As contas apertaram', 'Cansei de adiar', 'Quero uma segunda opinião'] },
+    { id: 'objetivo', etapa: O, tipo: 'multi', max: 3, titulo: 'Quais são os seus objetivos?', ajuda: 'Escolha até 3.', opcoes: [
+      'Organizar as contas', 'Quitar dívidas', 'Montar a reserva de emergência', 'Começar a investir', 'Fazer o patrimônio render mais', 'Comprar ou quitar imóvel', 'Comprar carro', 'Casar ou ter filhos', 'Estudo dos filhos', 'Planejar a aposentadoria', 'Pagar menos imposto', 'Proteger a família', 'Sair da força com patrimônio'] },
     { id: 'contato', tipo: 'contato', titulo: 'Para fechar, quem está respondendo?' },
   ];
 
   const $ = (id) => document.getElementById(id);
-  const CHAVE = 'virtus-r1';
+  const CHAVE = 'virtus-r1-v2';
   let r = {}, id = '', indice = 0, ocupado = false, enviado = false;
   // Se o celular recarregar a página no meio, as respostas não se perdem (somem ao fechar a aba)
   try { const s = JSON.parse(sessionStorage.getItem(CHAVE) || '{}'); r = s.r || {}; id = s.id || ''; } catch (e) { /* segue sem salvar */ }
@@ -137,6 +178,7 @@
   const salvar = () => { try { sessionStorage.setItem(CHAVE, JSON.stringify({ r, id })); } catch (e) { /* segue sem salvar */ } };
 
   const visiveis = () => PERGUNTAS.filter((p) => !p.mostrarSe || p.mostrarSe(r));
+  const titulo = (p) => (typeof p.titulo === 'function' ? p.titulo(r) : p.titulo);
   const esc = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
   function mostrar(tela) {
     document.querySelectorAll('.tela').forEach((t) => t.classList.toggle('ativa', t.id === tela));
@@ -149,12 +191,15 @@
     $('passo').textContent = 'Pergunta ' + (indice + 1) + ' de ' + lista.length;
     $('erro').textContent = '';
     $('btn-avancar').textContent = p.tipo === 'contato' ? 'Enviar' : 'Continuar';
-    let html = '<h2 tabindex="-1">' + p.titulo + '</h2>' + (p.ajuda ? '<p class="ajuda">' + p.ajuda + '</p>' : '');
+    let html = '<h2 tabindex="-1">' + titulo(p) + '</h2>' + (p.ajuda ? '<p class="ajuda">' + p.ajuda + '</p>' : '');
     if (p.opcoes) {
       const marcados = [].concat(r[p.id] || []);
       html += '<div class="opcoes">' + p.opcoes.map((o) => '<label class="opcao"><input type="' + (p.tipo === 'single' ? 'radio' : 'checkbox') + '" name="' + p.id + '" value="' + esc(o) + '"' + (marcados.includes(o) ? ' checked' : '') + '><span>' + o + '</span></label>').join('') + '</div>';
     } else if (p.tipo === 'texto') {
-      html += '<label class="campo"><textarea name="' + p.id + '" maxlength="1500" aria-label="' + esc(p.titulo) + '" placeholder="' + esc(p.placeholder) + '">' + esc(r[p.id]) + '</textarea></label>';
+      html += '<label class="campo"><textarea name="' + p.id + '" maxlength="1500" aria-label="' + esc(titulo(p)) + '" placeholder="' + esc(p.placeholder) + '">' + esc(r[p.id]) + '</textarea></label>';
+    } else if (p.tipo === 'data') {
+      const atual = /^\d\d\/\d\d\/\d{4}/.test(r[p.id] || '') ? r[p.id].slice(0, 10) : '';
+      html += '<label class="campo"><input name="' + p.id + '" inputmode="numeric" maxlength="10" autocomplete="bday" placeholder="dd/mm/aaaa" aria-label="' + esc(titulo(p)) + '" value="' + atual + '"></label>';
     } else {
       html += '<label class="campo">Nome<input name="nome" maxlength="120" autocomplete="name" value="' + esc(r.nome) + '"></label>' +
         '<label class="campo">WhatsApp com DDD<input name="whatsapp" type="tel" inputmode="tel" maxlength="25" autocomplete="tel" placeholder="(67) 99999-9999" value="' + esc(r.whatsapp) + '"></label>' +
@@ -168,9 +213,22 @@
     if (p.tipo === 'multi') box.querySelectorAll('input').forEach((i) => i.addEventListener('change', () => {
       $('erro').textContent = '';
       // "Não tenho", "Só eu" etc. não combinam com as outras opções
-      if (i.checked && p.exclusiva) box.querySelectorAll('input').forEach((o) => { if (o !== i && (i.value === p.exclusiva || o.value === p.exclusiva)) o.checked = false; });
+      if (i.checked && p.exclusiva) box.querySelectorAll('input').forEach((o) => { if (o !== i && i.value !== p.livre && o.value !== p.livre && (i.value === p.exclusiva || o.value === p.exclusiva)) o.checked = false; });
       if (p.max && box.querySelectorAll('input:checked').length > p.max) { i.checked = false; $('erro').textContent = 'Escolha no máximo ' + p.max + '.'; }
     }));
+    if (p.tipo === 'data') {
+      // Coloca as barras sozinho; ao apagar, deixa a pessoa corrigir
+      const inp = box.querySelector('input');
+      inp.addEventListener('input', (e) => {
+        $('erro').textContent = '';
+        const iso = inp.value.match(/^(\d{4})-(\d\d)-(\d\d)$/); // preenchimento automático do celular
+        if (iso) { inp.value = iso[3] + '/' + iso[2] + '/' + iso[1]; return; }
+        if (e.inputType && e.inputType.startsWith('delete')) return;
+        if (inp.selectionStart < inp.value.length) return;
+        const n = inp.value.replace(/\D/g, '').slice(0, 8);
+        inp.value = n.length > 4 ? n.slice(0, 2) + '/' + n.slice(2, 4) + '/' + n.slice(4) : n.length > 2 ? n.slice(0, 2) + '/' + n.slice(2) : n;
+      });
+    }
     box.querySelector('h2').focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }
@@ -189,6 +247,14 @@
       const v = box.querySelector('textarea').value.trim();
       if (!v && !p.opcional) return 'Escreve pelo menos uma frase.';
       r[p.id] = v;
+    } else if (p.tipo === 'data') {
+      const n = box.querySelector('input').value.replace(/\D/g, '');
+      const dia = +n.slice(0, 2), mes = +n.slice(2, 4), ano = +n.slice(4), dt = new Date(ano, mes - 1, dia);
+      if (n.length !== 8 || ano < 1900 || dt.getFullYear() !== ano || dt.getMonth() !== mes - 1 || dt.getDate() !== dia) return 'Confira a data. Use dia, mês e ano com 4 números.';
+      const hoje = new Date();
+      const anos = hoje.getFullYear() - ano - (hoje.getMonth() < mes - 1 || (hoje.getMonth() === mes - 1 && hoje.getDate() < dia) ? 1 : 0);
+      if (anos < 16 || anos > 100) return 'Confira o ano de nascimento.';
+      r[p.id] = n.slice(0, 2) + '/' + n.slice(2, 4) + '/' + n.slice(4) + ' (' + anos + ' anos)';
     } else {
       const c = (n) => box.querySelector('[name=' + n + ']');
       const nome = c('nome').value.trim(), w = c('whatsapp').value.replace(/\D/g, '');
@@ -219,7 +285,7 @@
 
   function montar() {
     const lista = visiveis().filter((p) => p.etapa).map((p) => ({
-      id: p.id, etapa: p.etapa, pergunta: p.titulo, resposta: [].concat(r[p.id] || []).join(' | '),
+      id: p.id, etapa: p.etapa, pergunta: titulo(p), resposta: [].concat(r[p.id] || []).join(' | '),
     })).filter((x) => x.resposta);
     return { publico: 'r1', id, nome: r.nome, whatsapp: r.whatsapp, lista };
   }
